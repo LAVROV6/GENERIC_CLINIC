@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+apps/backend/.env
+apps/backend/src/generated/
+storage/
+apps/backend/storage/
+backups/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+# Local AI assistant notes are kept out of version control
+CLAUDE.md
+claude.md
+
+*.pem
+*.key
+*.sqlite
+*.sqlite3

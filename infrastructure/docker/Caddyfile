@@ -1,0 +1,9 @@
+# Automatic HTTPS (Let's Encrypt) in front of the app. Set DOMAIN in .env.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy app:4000
+}

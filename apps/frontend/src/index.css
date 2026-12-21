@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Indigo palette; Manrope, pill buttons, soft round cards. */
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-slate-50 font-sans text-slate-800; }
+  h1, h2, h3 { letter-spacing: -0.022em; }
+  html[dir='rtl'] body { font-family: 'Noto Sans Arabic', 'Manrope Variable', 'Segoe UI', Tahoma, sans-serif; }
+  html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { letter-spacing: 0; }
+  :focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+  ::selection { background: #e0e7ff; color: #1e1b4b; }
+}
+@layer components {
+  .input { @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-800 transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-copper-500 focus:outline-none focus:ring-4 focus:ring-copper-500/15 disabled:bg-slate-100; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
+  .card { @apply rounded-card border border-slate-200/70 bg-white shadow-soft; }
+  .th { @apply bg-slate-50 px-4 py-2.5 text-start text-[11px] font-bold uppercase tracking-[0.08em] text-slate-500; }
+  .td { @apply px-4 py-3 text-sm align-top; }
+  tbody tr { @apply transition-colors hover:bg-slate-50/60; }
+  /* Small uppercase copper label with a leading rule, shown above headings. */
+  .eyebrow { @apply inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.12em] text-copper-700; }
+  .eyebrow::before { content: ''; @apply block h-px w-6 bg-copper-500; }
+  html[dir='rtl'] .eyebrow { letter-spacing: 0; }
+  /* Phone numbers, e-mails and references are always left-to-right, even in Arabic. */
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+}

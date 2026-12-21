@@ -1,0 +1,63 @@
+# Production-style deployment: PostgreSQL + app + Caddy (HTTPS).
+#   1. cp .env.example .env  and fill in secrets
+#   2. docker compose up -d --build
+#   3. docker compose exec app npx tsx apps/backend/src/scripts/create-admin.ts
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ivf
+      POSTGRES_USER: ivf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ivf -d ivf"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://ivf:${POSTGRES_PASSWORD}@db:5432/ivf
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      STORAGE_DIR: /data/storage
+      TRUST_PROXY: 1
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-10}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-60}
+      CLINIC_LOGO_PATH: ${CLINIC_LOGO_PATH:-}
+      SCAN_OCR_LANGS: ${SCAN_OCR_LANGS:-eng+fra+tur}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      SCAN_AI_MODEL: ${SCAN_AI_MODEL:-claude-sonnet-5-5}
+    volumes:
+      - storage:/data/storage
+    expose:
+      - "4000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:
